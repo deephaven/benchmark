@@ -21,6 +21,7 @@ on:
         - train-jfr.sh
         - scale-standard.sh
         - release-42-43.sh
+        - outliers-43-edge.sh
 
 jobs:
   generate-matrix:
