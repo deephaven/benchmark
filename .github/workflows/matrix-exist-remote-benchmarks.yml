@@ -20,9 +20,6 @@ on:
         - example-regression-matrix.sh
         - train-jfr.sh
         - scale-standard.sh
-        - release-42-43.sh
-        - outliers-43-edge.sh
-        - modes-edge.sh
 
 jobs:
   generate-matrix:
