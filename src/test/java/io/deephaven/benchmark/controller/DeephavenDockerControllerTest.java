@@ -9,15 +9,20 @@ public class DeephavenDockerControllerTest {
     @Test
     void parseContainerIds() {
         var dockerPsStr = """
-        CONTAINER ID   IMAGE                                             COMMAND                  CREATED       STAT                                                                                                                                                               NAMES
-        34e3c5866046   ghcr.io/deephaven/server:edge                     "/opt/deephaven/serv…"   2 hours ago   Up 2                                                                                                                       deephaven-edge-deephaven-1
-        e751ca90644e   docker.redpanda.com/vectorized/redpanda:v22.2.5   "/entrypoint.sh redp…"   2 hours ago   Up 2
+        34e3c5866046\tghcr.io/deephaven/server:edge\tdeephaven
+        e751ca90644e\tredpandadata/redpanda:v25.2.14\tredpanda
+        5a1b2c3d4e5f\tghcr.io/deephaven/minio:RELEASE.2025-09-07T16-13-09Z\tminio-server
+        1f45fcdd9e0f\t77d7d5ad19e8\tdeephaven
+        9a8b7c6d5e4f\tdeephaven/server:benchmark-deephaven-v43.0-84b52661\tengine
+        0c1d2e3f4a5b\t0b1c2d3e4f5a\tminio-bucket
 
         """;
         var c = new DeephavenDockerController(null, null, 0);
         var ids = c.parseContainerIds(dockerPsStr);
-        assertEquals("[34e3c5866046]", ids.toString(), "Wrong deephaven container ids");
+        assertEquals("[34e3c5866046, 1f45fcdd9e0f, 9a8b7c6d5e4f]", ids.toString(), "Wrong deephaven container ids");
         ids = c.parseContainerIds("Nothing");
+        assertTrue(ids.isEmpty(), "No container ids should have been found");
+        ids = c.parseContainerIds("");
         assertTrue(ids.isEmpty(), "No container ids should have been found");
     }
 
