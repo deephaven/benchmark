@@ -23,11 +23,11 @@ def count_threshold_hits(scores) -> int:
             hits = hits + 1
     return hits
 
-op_day5 = rolling_group_tick(cols=['op_rates=op_rate','set_op_rates=set_op_rates'], rev_ticks=6, fwd_ticks=-1)
+op_day5 = rolling_group_tick(cols=['op_rates=op_rate','set_op_rates=set_op_rates'], rev_ticks=0, fwd_ticks=5)
 scores = bench_results_sets.sort_descending(['benchmark_name','set_id']) \
     .update_by(ops=[op_day5], by="benchmark_name") \
     .where(['op_rates.size() > 2']) \
-    .update(['set_op_rates=(long[])merge_arrays(`long`,set_op_rates)','score=zscore(op_rate, op_rates)',
+    .update(['set_op_rates=(long[])merge_arrays(`long`,set_op_rates)','score=tscore(op_rate, op_rates)',
         'var5d=rstd(op_rates)']) \
     .group_by(['benchmark_name']) \
     .update(['op_rate=avg(op_rate)','var5d=avg(var5d)','score_min=min(score)','score_max=max(score)',
