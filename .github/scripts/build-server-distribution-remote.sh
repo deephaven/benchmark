@@ -63,19 +63,30 @@ git fetch --prune --prune-tags origin
 # Prefer this owner's branch over a local one of the same name; tags and hashes resolve directly
 if git rev-parse --verify --quiet "origin/${BRANCH_NAME}" >/dev/null; then
   git checkout --detach "origin/${BRANCH_NAME}"
+  CHECKED_OUT=branch
 elif git rev-parse --verify --quiet "${BRANCH_NAME}^{commit}" >/dev/null; then
   git checkout --detach "${BRANCH_NAME}"
+  CHECKED_OUT=ref
 else
   echo "$0: No branch, tag, or commit '${BRANCH_NAME}' in ${OWNER}/deephaven-core"
   exit 1
 fi
 
-# A requested release tag builds as X.Y like deephaven-core's publishing does, not the default X.Y-SNAPSHOT.
-# Only the tag itself, so a branch that happens to sit on a tagged commit still reports a snapshot.
+# Release refs build as X.Y instead of the default X.Y-SNAPSHOT. deephaven-core's CI drops the qualifier for
+# release/v* branches (.github/scripts/gradle-properties.sh), and a vX.Y tag is the commit its release branch was cut
+# at, which matters once old release branches are deleted. Anything else, including a branch named like a tag, keeps
+# the snapshot version.
+RELEASE_REF=false
+if [[ ${CHECKED_OUT} == branch && ${BRANCH_NAME} =~ ^release/v[0-9]+(\.[0-9]+)+$ ]]; then
+  RELEASE_REF=true
+elif [[ ${CHECKED_OUT} == ref && ${BRANCH_NAME} =~ ^v[0-9]+(\.[0-9]+)+$ ]] \
+    && git rev-parse --verify --quiet "refs/tags/${BRANCH_NAME}" >/dev/null; then
+  RELEASE_REF=true
+fi
 GRADLE_VERSION_OPTS=()
-if [[ ${BRANCH_NAME} =~ ^v[0-9]+(\.[0-9]+)+$ ]] && git rev-parse --verify --quiet "refs/tags/${BRANCH_NAME}" >/dev/null; then
+if ${RELEASE_REF}; then
   GRADLE_VERSION_OPTS=(-PdeephavenBaseQualifier=)
-  echo "Release tag ${BRANCH_NAME}: building without the SNAPSHOT qualifier"
+  echo "Release ref ${BRANCH_NAME}: building without the SNAPSHOT qualifier"
 fi
 
 title "-- Cloning deephaven-server-docker --"
