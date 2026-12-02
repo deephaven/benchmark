@@ -21,6 +21,7 @@ on:
         - train-jfr.sh
         - scale-standard.sh
         - medianby-modes.sh
+        - medianby-pages.sh
 
 jobs:
   generate-matrix:
