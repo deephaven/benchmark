@@ -22,6 +22,7 @@ on:
         - scale-standard.sh
         - medianby-modes.sh
         - medianby-pages.sh
+        - layout-modes.sh
 
 jobs:
   generate-matrix:
