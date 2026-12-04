@@ -221,12 +221,57 @@ def add_metric_values(table, pnames=[], cnames=[]):
         )
     return table
 
-import statistics
+import statistics, math
 def rstd(rates) -> float:
     rates = [i for i in rates if i >= 0]
+    if len(rates) < 2: return 0.0
     mean = statistics.mean(rates)
-    return (statistics.pstdev(rates) * 100.0 / mean) if mean != 0 else 0.0
-    
+    return (statistics.stdev(rates) * 100.0 / mean) if mean != 0 else 0.0
+
+# Regularized incomplete beta function, used for the Student t probability (Numerical Recipes 6.4)
+def _betacf(a, b, x):
+    tiny, eps = 1e-300, 3e-16
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d; d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c; c = c if abs(c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d; d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c; c = c if abs(c) > tiny else tiny
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps: break
+    return h
+
+def _betai(a, b, x):
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    if x < (a + 1.0) / (a + b + 2.0): return math.exp(lbt) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(lbt) * _betacf(b, a, 1.0 - x) / b
+
+# Score one rate against the rates before it. The baseline mean and standard deviation come from a few samples,
+# so the score follows a Student t distribution with n - 1 degrees of freedom when nothing has changed
+def tscore(rate, rates) -> float:
+    rates = [i for i in rates if i >= 0]
+    n = len(rates)
+    if n < 2: return 0.0
+    std = statistics.stdev(rates)
+    return ((rate - statistics.mean(rates)) / (std * math.sqrt(1.0 + 1.0 / n))) if std != 0 else 0.0
+
+# Two-sided probability of a tscore at least this large when nothing has changed, for the same baseline rates
+def tprob(tscore, rates) -> float:
+    dof = len([i for i in rates if i >= 0]) - 1
+    if dof < 1: return 1.0
+    return _betai(dof / 2.0, 0.5, dof / (dof + tscore * tscore))
+
+# Superseded by tscore/tprob. Kept so queries that load this file from the bucket keep working until they move over
 def zscore(rate, rates) -> float:
     rates = [i for i in rates if i >= 0]
     std = statistics.pstdev(rates)

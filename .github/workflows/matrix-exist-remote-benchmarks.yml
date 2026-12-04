@@ -20,6 +20,10 @@ on:
         - example-regression-matrix.sh
         - train-jfr.sh
         - scale-standard.sh
+        - medianby-modes.sh
+        - medianby-pages.sh
+        - layout-modes.sh
+        - heap-weekend.sh
 
 jobs:
   generate-matrix:

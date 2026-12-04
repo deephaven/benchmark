@@ -45,13 +45,13 @@ nightly_score = bench_results.sort_descending(['benchmark_name','timestamp','dee
     .group_by(['benchmark_name','origin']) \
     .update(['all_rates=vec(concat(op_rate[0],op_rate[1]))',
         'all_past_rates=all_rates.subVector(1,len(all_rates))',
-        'past_5_rates=all_past_rates.subVector(0,6)', 
-        'last_5_prev_vers_rates=ifelseObj(op_rate[1]!=null,op_rate[1],op_rate[0]).subVector(0,6)',
+        'past_5_rates=all_past_rates.subVector(0,5)', 
+        'last_5_prev_vers_rates=op_rate[1]!=null ? op_rate[1].subVector(0,5) : op_rate[0].subVector(Math.max(1L,len(op_rate[0])-5),len(op_rate[0]))',
         'op_rate=all_rates[0]','var_rate=rstd(past_5_rates)',
         'avg_rate=avg(past_5_rates)','prev_vers_avg_rate=avg(last_5_prev_vers_rates)',
-        'score=zscore(op_rate,past_5_rates)',
-        'prev_vers_score=zscore(op_rate,last_5_prev_vers_rates)',
-        'prob=zprob(score)'])
+        'score=tscore(op_rate,past_5_rates)',
+        'prev_vers_score=tscore(op_rate,last_5_prev_vers_rates)',
+        'prob=tprob(score,past_5_rates)'])
 
 # Major version of the previous release used for Since_Release (e.g. 42.6 -> 42)
 def major_version(version) -> str:
