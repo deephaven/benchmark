@@ -23,6 +23,7 @@ on:
         - medianby-modes.sh
         - medianby-pages.sh
         - layout-modes.sh
+        - heap-weekend.sh
 
 jobs:
   generate-matrix:
