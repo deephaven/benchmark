@@ -21,6 +21,7 @@ public class RollingGroupTickTest {
     }
 
     @Test
+    @Tag("Iterate")
     void rollingGroupTick0Group3Ops() {
         runner.setScaleFactors(60, 54);
         setup.rollTick0Groups("rolling_group_tick");

@@ -33,7 +33,7 @@ title "- Setting up Remote Docker Image on ${HOST} -"
 cd ${DEEPHAVEN_DIR}
 
 if [[ ${CONFIG_OPTS} == "<default>" ]]; then
-  CONFIG_OPTS="-Xmx24g"
+  CONFIG_OPTS="-Xmx24g -Xms24g"
 fi
 echo "CONFIG_OPTS=${CONFIG_OPTS}" > .env
 echo "ENV_DEEPHAVEN_HOST_OS_DIR=${DEEPHAVEN_DIR}" >> .env

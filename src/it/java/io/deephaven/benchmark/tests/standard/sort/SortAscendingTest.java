@@ -17,6 +17,7 @@ public class SortAscendingTest {
     }
 
     @Test
+    @Tag("Iterate")
     void sort1Col() {
         runner.setScaleFactors(26, 1.1);
         var q = "source.sort(order_by=['key1'])";
@@ -24,6 +25,7 @@ public class SortAscendingTest {
     }
 
     @Test
+    @Tag("Iterate")
     void sort2Cols() {
         runner.setScaleFactors(7.8, 0.9);
         var q = "source.sort(order_by=['key1', 'key2'])";
@@ -31,6 +33,7 @@ public class SortAscendingTest {
     }
 
     @Test
+    @Tag("Iterate")
     void sort3Cols() {
         runner.setScaleFactors(4.7, 0.55);
         var q = "source.sort(order_by=['key1', 'key2', 'key3'])";

@@ -1,6 +1,6 @@
 # Workflow Integration Test Directory
 
-This workflow directory contains curated data for integration tests and a script, `benchmark-to-test.sh`, to transform real benchmark data (e.g. GCloud bucket data) into something useful for the tests. The script is not necessary to run unless new data is required for a test.
+This workflow directory contains curated data for integration tests, trimmed from real nightly benchmark data (e.g. GCloud bucket data).
 
 Care must be taken to understand the tests' use cases before changing any existing data. For example, the data may need to simulate benchmarks that are new and do not have results for a previous version.
 
