@@ -38,20 +38,20 @@ def latest_comparable_benchmarks(filter_table):
     
 bench_results = latest_comparable_benchmarks(bench_results_sets)
 
-# Get static benchmarks and compare to last 5 days and previous release
+# Get static benchmarks and compare to last 7 days and previous release
 nightly_score = bench_results.sort_descending(['benchmark_name','timestamp','deephaven_version','origin']) \
     .group_by(['benchmark_name','deephaven_version','origin']) \
     .head_by(2, ['benchmark_name','origin']) \
     .group_by(['benchmark_name','origin']) \
     .update(['all_rates=vec(concat(op_rate[0],op_rate[1]))',
         'all_past_rates=all_rates.subVector(1,len(all_rates))',
-        'past_5_rates=all_past_rates.subVector(0,6)', 
-        'last_5_prev_vers_rates=ifelseObj(op_rate[1]!=null,op_rate[1],op_rate[0]).subVector(0,6)',
-        'op_rate=all_rates[0]','var_rate=rstd(past_5_rates)',
-        'avg_rate=avg(past_5_rates)','prev_vers_avg_rate=avg(last_5_prev_vers_rates)',
-        'score=zscore(op_rate,past_5_rates)',
-        'prev_vers_score=zscore(op_rate,last_5_prev_vers_rates)',
-        'prob=zprob(score)'])
+        'past_7_rates=all_past_rates.subVector(0,7)', 
+        'last_7_prev_vers_rates=op_rate[1]!=null ? op_rate[1].subVector(0,7) : op_rate[0].subVector(Math.max(1L,len(op_rate[0])-7),len(op_rate[0]))',
+        'op_rate=all_rates[0]','var_rate=rstd(past_7_rates)',
+        'avg_rate=avg(past_7_rates)','prev_vers_avg_rate=avg(last_7_prev_vers_rates)',
+        'score=tscore(op_rate,past_7_rates)',
+        'prev_vers_score=tscore(op_rate,last_7_prev_vers_rates)',
+        'prob=tprob(score,past_7_rates)'])
 
 # Major version of the previous release used for Since_Release (e.g. 42.6 -> 42)
 def major_version(version) -> str:
@@ -94,9 +94,9 @@ def short_rate(rate) -> str:
 
 nightly_worst_score_small = nightly_worst_score_large \
     .head(20) \
-    .view(['Benchmark=benchname(Benchmark)','Dif5d=Change',
-        'Rate=short_rate(Rate)','DifRls=Since_Release','Scr=Score','Var5d=Variability','pval=Score_Prob']) \
-    .format_columns(['Dif5d=Decimal(`0.0%`)','Var5d=Decimal(`0.0%`)',
+    .view(['Benchmark=benchname(Benchmark)','Dif7d=Change',
+        'Rate=short_rate(Rate)','DifRls=Since_Release','Scr=Score','Var7d=Variability','pval=Score_Prob']) \
+    .format_columns(['Dif7d=Decimal(`0.0%`)','Var7d=Decimal(`0.0%`)',
         'DifRls=Decimal(`0.0%`)','Scr=Decimal(`0.0`)','pval=Decimal(`0.00%`)'])
 
 nightly_best_score_large = nightly_score \
@@ -113,9 +113,9 @@ nightly_best_score_large = nightly_score \
 
 nightly_best_score_small = nightly_best_score_large \
     .head(20) \
-    .view(['Benchmark=benchname(Benchmark)','Dif5d=Change',
-        'Rate=short_rate(Rate)','DifRls=Since_Release','Scr=Score','Var5d=Variability','pval=Score_Prob']) \
-    .format_columns(['Dif5d=Decimal(`0.0%`)','Var5d=Decimal(`0.0%`)',
+    .view(['Benchmark=benchname(Benchmark)','Dif7d=Change',
+        'Rate=short_rate(Rate)','DifRls=Since_Release','Scr=Score','Var7d=Variability','pval=Score_Prob']) \
+    .format_columns(['Dif7d=Decimal(`0.0%`)','Var7d=Decimal(`0.0%`)',
         'DifRls=Decimal(`0.0%`)','Scr=Decimal(`0.0`)','pval=Decimal(`0.00%`)'])
 
 bench_results = bench_metrics = bench_platforms = bench_metrics_diff = None

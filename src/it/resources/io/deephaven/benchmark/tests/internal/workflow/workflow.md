@@ -1,60 +1,24 @@
 # Workflow Integration Test Directory
 
-This workflow directory contains curated data for integration tests and a script to help
-transform real benchmark data (e.g. GCloud bucket data) into something useful for the
-tests.  The script is not necessary to run unless new data is required for a test.
+This workflow directory contains curated data for integration tests, trimmed from real nightly benchmark data (e.g. GCloud bucket data).
 
-Care must be taken to understand the tests' use cases before changing any existing data.
-For example, the data may need to simulate benchmarks that are new and do not have results
-for a previous version.
+Care must be taken to understand the tests' use cases before changing any existing data. For example, the data may need to simulate benchmarks that are new and do not have results for a previous version.
 
+## Data Used by PublishTest
 
-## Required Benchmark Metrics
-The following metrics are currently required when running the base table query snippet. They 
-must be included in the _benchmark-metrics.csv_ files that are staged for the workflow tests.
+The data is 8 real nightly sets, 2026-11-16 to 2026-11-23, in the bucket layout `nightly/deephaven/<date>/run-*`. Each night's 6 runs (one for the single-run benchmarks, five for the Iterate ones) are merged into one run, with only the `benchmark-results.csv` and `benchmark-platform.csv` files, since `publish.py` doesn't load metrics.
 
-```
-add_metric_value_diff('MemoryImpl', 'Memory', 'HeapMemoryUsage Used', "heap_used")
-add_metric_value_diff('MemoryImpl', 'Memory', 'NonHeapMemoryUsage Used', "non_heap_used")
-add_metric_value_diff('MemoryImpl', 'Memory', 'HeapMemoryUsage Committed', 'heap_committed')
-add_metric_value_diff('MemoryImpl', 'Memory', 'NonHeapMemoryUsage Committed', 'non_heap_committed')
-add_metric_value_diff('GarbageCollectorExtImpl', 'G1 Young Generation', 'CollectionCount', 'g1_young_collect_count')
-add_metric_value_diff('GarbageCollectorExtImpl', 'G1 Young Generation', 'CollectionTime', 'g1_young_collect_time')
-add_metric_value_diff('GarbageCollectorExtImpl', 'G1 Old Generation', 'CollectionCount', 'g1_old_collect_count')
-add_metric_value_diff('GarbageCollectorExtImpl', 'G1 Old Generation', 'CollectionTime', 'g1_old_collect_time')
-```
+- **Versions:** 2026-11-16 to 11-20 are 43.0-SNAPSHOT and 11-21 to 11-23 are 44.0-SNAPSHOT, so tonight's (11-23) 7-night window crosses a release
+- **Iterate benchmarks:** keep all 5 of their results per night, so the median of the runs in each set is tested
 
 ## Benchmarks Used for Test Coverage
-The data staged on the Deephaven server covers three main cases
-- Obsolete: Benchmarks that have history but are not longer used
-- Recently Added: Benchmarks that have more than one run but were not run in the previous Deephaven version
-- New: Benchmarks that only have one run
-- Filtered Out: Benchmarks that are not included in the query (e.g. -Inc)
-- Rate Outlier: Benchmarks that simulate a regressive change in rate
-- Existing: Benchmarks that have run in the current and previous versions
 
-**Obsolete**                                    
-- ParquetWrite- LZ4 2 Strs 2 Longs 2 Dbls -Static
-- ParquetRead- LZ4 2 Strs 2 Longs 2 Dbls -Static
+The results are trimmed to 16 benchmarks. Three of them are removed from some nights to stage the corner cases.
 
-**Recently Added**
-- ParquetWrite- Lz4Raw Multi Col -Static
-
-**New**
-- ParquetRead- 1 String Col -Static
-
-**Filtered Out**
-- AsOfJoin- Join On 2 Cols 1 Match -Inc
-
-**Rate Outlier**
-- AsOfJoin- Join On 2 Cols 1 Match -Static
-
-**Existing**
-- VarBy- 2 Group 160K Unique Combos Float -Static
-- WhereNotIn- 1 Filter Col -Static
-- Where- 2 Filters -Static
-- Vector- 5 Calcs 1M Groups Dense Data -Static
-- WhereOneOf- 2 Filters -Static
-- CumCombo- 6 Ops No Groups -Static
-- SelectDistinct- 1 Group 250 Unique Vals -Static
-
+- **Obsolete** (has history but is missing tonight, so excluded): CumSum- No Groups 1 Col -Static
+- **New** (only tonight, so excluded): SelectDistinct- 1 Group 100 Unique Vals -Static
+- **New since the release** (only the 44.0 nights, so Since_Release falls back to the oldest current-version nights): VarBy- 1 Group 100 Unique Vals -Static
+- **Existing** (real results on all 8 nights):
+  - Iterate: Where- 2 Filters -Static, WhereOneOf- 2 Filters -Inc, WhereNotIn- 1 Filter Col -Static, ParquetWrite- Lz4Raw Multi Col -Static, S3ParquetRead- No Codec Multi Col -Static
+  - Single run: AsOfJoin- Join On 2 Cols -Static, ReverseAsOfJoin- Join On 2 Cols -Static, VarBy- 2 Groups 10K Unique Combos -Static, SelectDistinct- 2 Groups 10K Unique Combos -Static, Vector- 5 Calcs 1M Groups Dense Data -Static, CumCombo- 6 Ops No Groups -Static, MedianBy- No Groups -Static, RollingGroupTick- 2 Groups 10K Unique Combos -Inc
+- **Rate outlier:** MedianBy- No Groups -Static, whose 11-23 run was a slow engine start (-21.7%)

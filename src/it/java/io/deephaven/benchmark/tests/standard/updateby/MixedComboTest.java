@@ -55,6 +55,7 @@ public class MixedComboTest {
     }
 
     @Test
+    @Tag("Iterate")
     void mixedComboNoGroups6Ops() {
         runner.setScaleFactors(1.6, 0.7);
         runner.addSetupQuery(noGroups);

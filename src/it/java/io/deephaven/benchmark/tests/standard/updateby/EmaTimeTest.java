@@ -20,6 +20,7 @@ public class EmaTimeTest {
     }
     
     @Test
+    @Tag("Iterate")
     void emaTime0Group1Col() {
         runner.setScaleFactors(41, 38);
         setup.emTime0Groups("ema_time");

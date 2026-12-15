@@ -40,7 +40,7 @@ DIST=random
 ROWSM=10
 ITERS=1
 PLAIN='<default>'
-JFR='-Xmx24g -Dbench.jfr=profile'
+JFR='-Xmx24g -Xms24g -Dbench.jfr=profile'
 
 ANCHOR=ghcr.io/deephaven/server@sha256:2672b50205bd7ecef5d9fcc7016bd4345f75ff5333da3d77b9f05ebc50d2638b
 

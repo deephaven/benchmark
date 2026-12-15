@@ -93,7 +93,7 @@ public class PublishNotificationTest {
         var p = new PublishNotification(null, svgTemplate, outDir);
         p.releaseVersion = "42";
         var t = CachedResultTable.create("""
-        Benchmark,Dif5d,DifRls,Var5d
+        Benchmark,Dif7d,DifRls,Var7d
         S Sort- "Quoted" a|b *c* d_e,-1.0%,-2.0%,0.5%
         """, ",");
         p.generateTableBlock(t, "Worst Scores by Scr", outDir, "nightly_worst_score.json");
@@ -101,8 +101,8 @@ public class PublishNotificationTest {
         var table = """
         {"type": "table", "column_settings": [{"align": "left", "is_wrapped": false}, {"align": "right", "is_wrapped": false}, \
         {"align": "right", "is_wrapped": false}, {"align": "right", "is_wrapped": false}], "rows": [
-        [{"type": "raw_text", "text": "Benchmark (%s)"}, {"type": "raw_text", "text": "\u03945d"}, \
-        {"type": "raw_text", "text": "\u039442"}, {"type": "raw_text", "text": "\u03c35d"}],
+        [{"type": "raw_text", "text": "Benchmark (%s)"}, {"type": "raw_text", "text": "\u03947d"}, \
+        {"type": "raw_text", "text": "\u039442"}, {"type": "raw_text", "text": "\u03c37d"}],
         [{"type": "rich_text", "elements": [{"type": "rich_text_section", "elements": \
         [{"type": "text", "text": "S Sort- \\"Quoted\\" a|b *c* d_e", "style": {"code": true}}]}]}, \
         {"type": "raw_text", "text": "-1.0%%"}, {"type": "raw_text", "text": "-2.0%%"}, {"type": "raw_text", "text": "0.5%%"}]]}""";

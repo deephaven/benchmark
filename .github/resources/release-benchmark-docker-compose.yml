@@ -9,7 +9,7 @@ services:
       - ./data:/data
       - ./minio:/minio
     environment:
-      - "START_OPTS=-Xmx24g -DAuthHandlers=io.deephaven.auth.AnonymousAuthenticationHandler"
+      - "START_OPTS=-Xmx24g -Xms24g -DAuthHandlers=io.deephaven.auth.AnonymousAuthenticationHandler"
 
   redpanda:
     security_opt:

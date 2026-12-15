@@ -24,7 +24,7 @@ public class PublishNotification {
     static final String rowIndent = " ".repeat(10);
     final String[] tables = {"nightly_worst_score", "nightly_best_score"};
     final String[] titles = {"Worst Scores by Scr", "Best Scores by Scr"};
-    static final Map<String, String> headerSymbols = Map.of("Dif5d", "\u03945d", "DifRls", "\u0394Rls", "Var5d", "\u03c35d");
+    static final Map<String, String> headerSymbols = Map.of("Dif7d", "\u03947d", "DifRls", "\u0394Rls", "Var7d", "\u03c37d");
     final URL queryFile;
     final URL svgTemplate;
     final Path outputDir;

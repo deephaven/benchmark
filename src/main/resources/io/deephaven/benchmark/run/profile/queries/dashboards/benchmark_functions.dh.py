@@ -293,22 +293,63 @@ def format_columns(table,pct_cols=(),int_cols=()):
             column_formats.append(n + '=Decimal(`###,##0`)')
     return table.format_columns(column_formats)
 
-import statistics
+import statistics, math
 # Get a percentage standard deviation for the given list of rates
 def rstd(rates) -> float:
     rates = [i for i in rates if i >= 0]
-    if not rates: return 0.0
+    if len(rates) < 2: return 0.0
     mean = statistics.mean(rates)
-    return (statistics.pstdev(rates) / mean) if mean != 0 else 0.0
+    return (statistics.stdev(rates) / mean) if mean != 0 else 0.0
 
-# Get the zscore of one rate against a list of rates
+# Regularized incomplete beta function, used for the Student t probability (Numerical Recipes 6.4)
+def _betacf(a, b, x):
+    tiny, eps = 1e-300, 3e-16
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d; d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c; c = c if abs(c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d; d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c; c = c if abs(c) > tiny else tiny
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps: break
+    return h
+
+def _betai(a, b, x):
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    if x < (a + 1.0) / (a + b + 2.0): return math.exp(lbt) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(lbt) * _betacf(b, a, 1.0 - x) / b
+
+# Get the score of one rate against the rates before it (Student t with n - 1 degrees of freedom when nothing changed)
+def tscore(rate, rates) -> float:
+    rates = [i for i in rates if i >= 0]
+    n = len(rates)
+    if n < 2: return 0.0
+    std = statistics.stdev(rates)
+    return ((rate - statistics.mean(rates)) / (std * math.sqrt(1.0 + 1.0 / n))) if std != 0 else 0.0
+
+# Get the probability that the tscore lacks confidence (lower is better)
+def tprob(tscore, rates) -> float:
+    dof = len([i for i in rates if i >= 0]) - 1
+    if dof < 1: return 1.0
+    return _betai(dof / 2.0, 0.5, dof / (dof + tscore * tscore))
+
+# Superseded by tscore/tprob. Kept so queries that load this file from the bucket keep working until they move over
 def zscore(rate, rates) -> float:
     rates = [i for i in rates if i >= 0]
     if not rates: return 0.0
     std = statistics.pstdev(rates)
     return ((rate - statistics.mean(rates)) / std) if std != 0 else 0.0
 
-# Get the probability that the zscore lacks confidence (lower is better)
 def zprob(zscore) -> float:
     lower = -abs(zscore)
     upper = abs(zscore)

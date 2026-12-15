@@ -16,7 +16,7 @@ on:
         type: string
       config_options:
         description: 'Deephaven JVM Options'
-        default: '-Xmx24g'
+        default: '-Xmx24g -Xms24g'
         type: string
       run_label:
         description: 'Set Label'

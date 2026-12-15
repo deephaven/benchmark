@@ -18,6 +18,7 @@ public class SortComboTest {
     }
 
     @Test
+    @Tag("Iterate")
     void sort2ColsAscendDescend() {
         runner.setScaleFactors(7.2, 0.95);
         var q = "source.sort(order_by=['key1', 'key2'], order=[SortDirection.ASCENDING, SortDirection.DESCENDING])";
@@ -25,6 +26,7 @@ public class SortComboTest {
     }
 
     @Test
+    @Tag("Iterate")
     void sort3ColsAscendDescend() {
         runner.setScaleFactors(3.2, 0.55);
         var q = """

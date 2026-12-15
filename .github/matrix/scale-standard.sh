@@ -15,7 +15,7 @@ CLS='*'
 ITERS=1
 ROWSM=10
 DIST=random
-OPTS="-Xmx24g"
+OPTS="-Xmx24g -Xms24g"
 
 row() { echo -e "$RTYP\t$LABEL\t$IMG\t$PKG\t$CLS\t$ITERS\t$ROWSM\t$DIST\t$OPTS"; }
 

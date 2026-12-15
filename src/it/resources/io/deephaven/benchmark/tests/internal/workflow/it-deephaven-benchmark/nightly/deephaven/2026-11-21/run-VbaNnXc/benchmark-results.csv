@@ -1,0 +1,36 @@
+benchmark_name,origin,timestamp,test_duration,op_duration,op_rate,row_count
+CumCombo- 6 Ops No Groups -Static,deephaven-engine,1795242060448,17.9470,8.6490,11562030,100000000
+ReverseAsOfJoin- Join On 2 Cols -Static,deephaven-engine,1795243065912,15.2420,6.3870,4697040,30000000
+VarBy- 2 Groups 10K Unique Combos -Static,deephaven-engine,1795244036288,17.7730,8.1790,22007580,180000000
+VarBy- 1 Group 100 Unique Vals -Static,deephaven-engine,1795244134498,17.3410,8.4420,78180525,660000000
+SelectDistinct- 2 Groups 10K Unique Combos -Static,deephaven-engine,1795245473435,16.5300,7.4220,32336297,240000000
+Vector- 5 Calcs 1M Groups Dense Data -Static,deephaven-engine,1795246512572,27.8770,9.9480,60313630,600000000
+AsOfJoin- Join On 2 Cols -Static,deephaven-engine,1795249287779,14.5930,6.0820,4932587,30000000
+MedianBy- No Groups -Static,deephaven-engine,1795252145744,10.9520,2.9510,13554727,40000000
+CumSum- No Groups 1 Col -Static,deephaven-engine,1795253883097,17.5980,9.9410,140830902,1400000000
+RollingGroupTick- 2 Groups 10K Unique Combos -Inc,deephaven-engine,1795254460720,14.8270,7.0940,2819283,20000000
+WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795255230403,16.0470,7.3050,657084188,4800000000
+Where- 2 Filters -Static,deephaven-engine,1795255588886,21.7640,12.7320,1460885956,18600000000
+ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795256340526,30.7480,17.8950,5029337,90000000
+WhereOneOf- 2 Filters -Inc,deephaven-engine,1795257172570,21.9420,13.2510,362236812,4800000000
+S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795257308288,30.5620,19.1380,4702685,90000000
+WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795257571301,16.3120,7.5180,638467677,4800000000
+Where- 2 Filters -Static,deephaven-engine,1795257919125,26.1720,17.1320,1085687602,18600000000
+ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795258685885,31.5660,18.1640,4954855,90000000
+WhereOneOf- 2 Filters -Inc,deephaven-engine,1795259519387,22.3180,13.4090,357968528,4800000000
+S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795259653952,30.0940,18.6550,4824443,90000000
+WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795259916907,16.4060,7.4040,648298217,4800000000
+Where- 2 Filters -Static,deephaven-engine,1795260267497,25.7760,16.7030,1113572412,18600000000
+ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795261023410,31.5400,18.5490,4852013,90000000
+WhereOneOf- 2 Filters -Inc,deephaven-engine,1795261855605,24.6570,15.6470,306768070,4800000000
+S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795261995723,27.6740,15.5750,5778491,90000000
+WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795262262100,16.3970,7.5670,634333289,4800000000
+Where- 2 Filters -Static,deephaven-engine,1795262612043,21.5780,12.7610,1457566021,18600000000
+ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795263364619,31.3670,18.3090,4915615,90000000
+WhereOneOf- 2 Filters -Inc,deephaven-engine,1795264190900,22.3040,13.3500,359550561,4800000000
+S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795264324805,27.5760,15.5440,5790015,90000000
+WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795264579539,16.4530,7.6630,626386532,4800000000
+Where- 2 Filters -Static,deephaven-engine,1795264939086,22.3950,13.3650,1391694725,18600000000
+ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795265701389,31.5430,18.2830,4922605,90000000
+WhereOneOf- 2 Filters -Inc,deephaven-engine,1795266531986,22.8730,13.5460,354348147,4800000000
+S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795266668363,30.0160,18.4260,4884402,90000000

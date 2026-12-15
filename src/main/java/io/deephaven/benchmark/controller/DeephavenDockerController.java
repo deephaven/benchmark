@@ -156,8 +156,11 @@ public class DeephavenDockerController implements Controller {
         return containerInfo.composePath;
     }
 
+    // Only compose containers, since the compose file is what gets stopped and logged. Match the image name or the
+    // deephaven service name, since docker ps shows only the image id for an image pinned by digest
     List<String> getRunningContainerIds() {
-        var out = exec("docker", "ps");
+        var out = exec("docker", "ps", "--filter", "label=com.docker.compose.project", "--format",
+                "{{.ID}}\t{{.Image}}\t{{.Label \"com.docker.compose.service\"}}");
         return parseContainerIds(out);
     }
 
@@ -177,8 +180,9 @@ public class DeephavenDockerController implements Controller {
     }
 
     List<String> parseContainerIds(String dockerPsStr) {
-        return dockerPsStr.lines().filter(s -> s.contains("/deephaven/server"))
-                .map(s -> s.replaceAll("^([^ \t]+)[ \t].*$", "$1")).toList();
+        return dockerPsStr.lines().map(s -> s.trim().split("\t")).filter(f -> f.length >= 2)
+                .filter(f -> f[1].contains("deephaven/server") || (f.length >= 3 && f[2].equals("deephaven")))
+                .map(f -> f[0]).toList();
     }
 
     ContainerInfo parseContainerInfo(String dockerInspectStr) {
